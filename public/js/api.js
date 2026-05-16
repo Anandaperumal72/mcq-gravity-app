@@ -52,7 +52,16 @@ const API = {
 
     try {
       const response = await fetch(url, config);
-      const data = await response.json();
+      
+      // Handle non-JSON responses (e.g. Vercel error pages)
+      const contentType = response.headers.get('content-type');
+      let data;
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        data = { message: text || 'Server error' };
+      }
 
       if (!response.ok) {
         // Handle 401 — token expired

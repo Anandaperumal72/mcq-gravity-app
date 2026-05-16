@@ -1,14 +1,18 @@
 const connectDB = require('../server/config/db');
-
-// Connect to MongoDB once (reused across invocations)
-let isConnected = false;
-
 const app = require('../server/server');
 
+// Cache the DB connection across warm invocations
+let isConnected = false;
+
 module.exports = async (req, res) => {
-  if (!isConnected) {
-    await connectDB();
-    isConnected = true;
+  try {
+    if (!isConnected) {
+      await connectDB();
+      isConnected = true;
+    }
+    return app(req, res);
+  } catch (error) {
+    console.error('Serverless function error:', error);
+    res.status(500).json({ message: 'Server error: ' + error.message });
   }
-  return app(req, res);
 };
